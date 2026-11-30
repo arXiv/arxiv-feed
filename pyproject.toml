@@ -6,7 +6,7 @@ authors = []
 
 [tool.poetry.dependencies]
 python = "^3.11"
-arxiv-base = {git = "https://github.com/arXiv/arxiv-base.git", rev = "8841f53ba87e1cc4694a7d9e35d6fa5dd0bb240b"}
+arxiv-base = {git = "https://github.com/arXiv/arxiv-base.git", rev = "41790b97d455b163429bf4087d294f467fc517ca"}
 feedgen = "^1.0"
 flask = "^3"
 Flask-SQLAlchemy = "^3"  
