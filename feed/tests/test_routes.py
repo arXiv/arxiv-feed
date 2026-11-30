@@ -111,3 +111,29 @@ def test_base(client):
     ]:
         resp = client.get(route)
         resp.status_code == 200
+
+
+def test_routes_bad_subject_class_garbage(client, caplog):
+    # a bad subject class with spaces is a 400 error feed and is not logged as an error
+    resp = client.get("/rss/cs.AI 1-onl tutorh-onl1 essage2-onl2bwarmT7-onl")
+    assert resp.status_code == 400
+    assert b"Bad subject class 'AI 1-onl tutorh-onl1 essage2-onl2bwarmT7-onl'." in resp.data
+    assert [r for r in caplog.records if r.levelname == "ERROR"] == []
+
+
+def test_routes_bad_subject_class_escape_sequence_rss(client, caplog):
+    # a terminal escape byte in the subject class gives a 400 error feed, not a 500
+    resp = client.get("/rss/cs.AI%1b[0m")
+    assert resp.status_code == 400
+    assert b"Bad subject class 'AI[0m'." in resp.data
+    assert b"\x1b" not in resp.data
+    assert [r for r in caplog.records if r.levelname == "ERROR"] == []
+
+
+def test_routes_bad_subject_class_escape_sequence_atom(client, caplog):
+    # same as above for the Atom route
+    resp = client.get("/atom/cs.AI%1b[0m")
+    assert resp.status_code == 400
+    assert b"Bad subject class 'AI[0m'." in resp.data
+    assert b"\x1b" not in resp.data
+    assert [r for r in caplog.records if r.levelname == "ERROR"] == []
