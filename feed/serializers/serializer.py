@@ -199,10 +199,16 @@ class Serializer:
         Feed
             Feed object containing rss feed.
         """
+        # drop unprintable characters (XML cannot carry them)
+        if not query.isprintable():
+            query = "".join(char for char in query if char.isprintable())
         fg = self._create_feed_generator(query)
 
         fg.title(f"Feed error for query: {self.link}{query}")
-        fg.description(error.error)
+        message = error.error
+        if not message.isprintable():
+            message = "".join(char for char in message if char.isprintable())
+        fg.description(message)
         # Timestamps
         midnight=get_arxiv_midnight()
         fg.pubDate(midnight)
